@@ -64,10 +64,18 @@ npm run test:e2e
 
 Open the app and click **Load Delhi Winter Smog Family Scenario** on the **Today** tab. It loads a 3-member household (working adult, school child, older adult) with shared family car constraints, fixed school/office commitments, and a reproducible winter smog PM2.5 curve.
 
+## Deployment (Netlify Free — OpenNext Runtime)
+
+BreatheShift is configured for **Netlify Free** using `netlify.toml` and Netlify's OpenNext-based Next.js runtime (`@netlify/plugin-nextjs`):
+- **Build command:** `npm run build`
+- **Publish directory:** `.next`
+- **Node.js version:** `22`
+- **Server-side environment variables:** Configure `GEMINI_API_KEY` and optional `GEMINI_MODEL` (`gemini-2.5-flash`) in Netlify Site Settings -> Environment Variables (never prefix secrets with `NEXT_PUBLIC_`).
+
 ## Actual Limitations
 
 - Modeled exposure proxies use configurable scenario assumptions rather than personal dosimetry or street-level sensors.
 - Open-Meteo CAMS forecasts are grid-resolution modeled data, labeled as **US AQI** (not Indian CPCB National AQI).
-- Process-local rate limiting on API routes does not enforce a global distributed limit across serverless instances.
+- Process-local rate limiting and in-memory TTL caching run per Netlify Function instance and do not enforce a global distributed limit across concurrent serverless invocations.
 - Routine optimization uses bounded heuristic beam search (not guaranteed global optimality).
 - Does not provide medical diagnosis or guarantee disease-risk reduction.

@@ -4,7 +4,15 @@ import path from "node:path";
 
 const MAX_REPO_BYTES = 10 * 1024 * 1024; // 10 MB official limit
 const TARGET_REPO_BYTES = 5 * 1024 * 1024; // 5 MB internal target
-const PROHIBITED_PREFIXES = ["node_modules/", ".next/", "out/", "build/", "coverage/", "playwright-report/"];
+const PROHIBITED_PREFIXES = [
+  "node_modules/",
+  ".next/",
+  ".netlify/",
+  "out/",
+  "build/",
+  "coverage/",
+  "playwright-report/",
+];
 const SECRET_PATTERNS = [
   /AIza[0-9A-Za-z\-_]{35}/, // Google API key pattern
   /sk-[0-9A-Za-z]{20,}/,

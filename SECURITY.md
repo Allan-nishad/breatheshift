@@ -20,5 +20,5 @@ BreatheShift processes household routine preferences and environmental queries w
 
 ## Known Limitations
 
-- Rate limiting is **process-local in-memory**; in multi-instance serverless deployments (e.g., Vercel), each warm instance maintains its own sliding window rather than a globally shared Redis counter.
+- Rate limiting is **process-local in-memory**; in multi-instance serverless deployments (such as Netlify Functions), each warm instance maintains its own sliding window rather than a globally shared Redis counter.
 - `unsafe-inline` is permitted in CSP `script-src`/`style-src` for Next.js App Router compatibility.
