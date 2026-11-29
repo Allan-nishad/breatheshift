@@ -40,11 +40,25 @@ export function computeVentilationGuidance(forecast: AirQualityForecast): Ventil
 
   // Find best 2-hour contiguous window among first 24 hours
   const dayHours = validHours.slice(0, 24);
+  const firstHour = dayHours[0];
+  if (!firstHour) {
+    return {
+      bestWindowLabel: "Unavailable",
+      bestWindowPm25: null,
+      isSevereAllDay: false,
+      guidance: "Hourly PM2.5 data is unavailable.",
+      caveat: "Missing forecast data.",
+    };
+  }
+
   if (dayHours.length === 1) {
-    bestAvg = dayHours[0]!.pm25;
+    bestAvg = firstHour.pm25;
   } else {
     for (let i = 0; i < dayHours.length - 1; i++) {
-      const avg = (dayHours[i]!.pm25 + dayHours[i + 1]!.pm25) / 2;
+      const curr = dayHours[i];
+      const next = dayHours[i + 1];
+      if (!curr || !next) continue;
+      const avg = (curr.pm25 + next.pm25) / 2;
       if (avg < bestAvg) {
         bestAvg = avg;
         bestStartIdx = i;
@@ -52,7 +66,7 @@ export function computeVentilationGuidance(forecast: AirQualityForecast): Ventil
     }
   }
 
-  const startHour = dayHours[bestStartIdx]!.hourIndex;
+  const startHour = (dayHours[bestStartIdx] ?? firstHour).hourIndex;
   const endHour = (startHour + 2) % 24;
   const bestWindowLabel = `${String(startHour).padStart(2, "0")}:00–${String(endHour).padStart(2, "0")}:00`;
   const roundedBest = Math.round(bestAvg);

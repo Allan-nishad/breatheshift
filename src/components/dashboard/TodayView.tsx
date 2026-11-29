@@ -12,6 +12,7 @@ import {
   Lock,
 } from "lucide-react";
 import type { AirQualityForecast, HouseholdProfile, LocationInfo } from "@/schemas/domain";
+import type { TabId } from "@/components/BreatheShiftApp";
 import type { OptimizationResult } from "@/domain/optimization/optimizer";
 import { formatMinutesAsTime } from "@/domain/routines/validator";
 import { ProvenanceBadge } from "@/components/shared/ProvenanceBadge";
@@ -27,7 +28,7 @@ interface TodayViewProps {
   onLoadDelhiPreset: () => void;
   profile: HouseholdProfile;
   optimization: OptimizationResult;
-  onNavigate: (tab: string) => void;
+  onNavigate: (tab: TabId) => void;
 }
 
 const QUICK_CITIES: readonly LocationInfo[] = [

@@ -21,7 +21,7 @@ const TABS = [
   { id: "ai", label: "AI & Science" },
 ] as const;
 
-type TabId = (typeof TABS)[number]["id"];
+export type TabId = (typeof TABS)[number]["id"];
 
 const STORAGE_KEY_PREFS = "breatheshift_ui_prefs_v1";
 
@@ -85,8 +85,9 @@ export function BreatheShiftApp() {
       if (!res.ok || !data.forecast) {
         throw new Error(data.error || "Live air quality fetch failed");
       }
-      setForecast(data.forecast);
-      setProfile((prev) => ({ ...prev, location: data.forecast!.location }));
+      const liveForecast = data.forecast;
+      setForecast(liveForecast);
+      setProfile((prev) => ({ ...prev, location: liveForecast.location }));
     } catch (err) {
       setForecastError(err instanceof Error ? err.message : "Live fetch error");
     } finally {
@@ -186,7 +187,7 @@ export function BreatheShiftApp() {
             onLoadDelhiPreset={handleLoadDelhiPreset}
             profile={profile}
             optimization={optimization}
-            onNavigate={(t) => setActiveTab(t as TabId)}
+            onNavigate={setActiveTab}
           />
         )}
         {activeTab === "plan" && (
