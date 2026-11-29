@@ -3,18 +3,10 @@ import {
   AssistantRequestSchema,
   generateGroundedAssistantResponse,
 } from "@/services/ai/gemini-assistant";
-import { ProcessLocalRateLimiter } from "@/services/security/rate-limit";
+import { getClientKey, ProcessLocalRateLimiter } from "@/services/security/rate-limit";
 
 const MAX_BODY_BYTES = 32 * 1024; // 32 KB
 const assistantLimiter = new ProcessLocalRateLimiter(12, 60_000);
-
-function getClientKey(req: NextRequest): string {
-  const forwarded = req.headers.get("x-forwarded-for");
-  if (forwarded) {
-    return forwarded.split(",")[0]?.trim() || "unknown";
-  }
-  return "local-client";
-}
 
 export async function POST(req: NextRequest) {
   const rate = assistantLimiter.check(getClientKey(req));

@@ -2,26 +2,20 @@
 
 ## Implementation Status Record
 
-- **Status:** Core P0 + P1 product complete, verified locally, and ready for GitHub push & Vercel deployment.
-- **Implemented P0:** Live Open-Meteo geocoding & air quality, household routine editor, deterministic beam-search optimizer, exposure & emissions math, interactive Decision Lab, server-side Gemini integration + fallback, indoor air engine, community multiplier, one-click Delhi Winter Smog Family Scenario, WCAG 2.2 AA-oriented UI, security controls, automated tests.
-- **Implemented P1:** Microenvironment-aware activity-weighted exposure modeling, shared-resource constraints, exposure-emission conflict detector, provenance & reliability badges, printable/copyable Smog Day Card, deterministic recommendation explanations, low/central/high sensitivity band.
+- **Status:** Final audit & regression-safe quality improvements complete; verified locally and pushed to `origin/main` for Netlify Free deployment.
+- **UI & Workflow:** 4 plain-English tabs (`Today's Plan`, `Edit & What-If`, `Home & Community`, `AI & Science`) preserving all P0 + P1 capabilities.
 
-## Observed Verification Results
+## Observed Verification Results (Latest)
 
-- **Typecheck (`npm run typecheck`):** Passed (0 errors, `strict: true`, `noUncheckedIndexedAccess: true`).
-- **Lint (`npm run lint`):** Passed (0 errors, 0 warnings).
+- **Typecheck (`npm run typecheck`):** Passed (`0` errors; `strict: true`, `noUncheckedIndexedAccess: true`).
+- **Lint (`npm run lint`):** Passed (`0` errors, `0` warnings).
 - **Unit & Integration Tests (`npm run test:coverage`):**
-  - 4 test files passed, **24/24 tests passed**.
-  - Coverage (`v8`): `76.19%` statements overall (`96.47%` on `optimizer.ts`, `93.67%` on `exposure.ts`, `85.24%` on `validator.ts`, `100%` on `calculator.ts`).
+  - 5 test files passed, **34/34 tests passed** (up from 24/24 baseline).
+  - Overall Coverage (`v8`): **88.43% statements** (up from `75.51%`), **73.30% branches** (up from `55.91%`), **95.12% functions** (up from `80.95%`).
+  - Critical module coverage: `optimizer.ts` `96.47%`, `exposure.ts` `93.67%`, `indoor/engine.ts` `93.87%`, `validator.ts` `91.80%`, `calculator.ts` `100%`, `registry.ts` `100%`, `ttl-cache.ts` `100%`, `open-meteo.ts` `90.00%`, `gemini-assistant.ts` `84.09%`.
 - **E2E & Accessibility (`npm run test:e2e`):**
-  - 1/1 comprehensive Playwright workflow passed (4.2s).
-  - `@axe-core/playwright` reported **0 violations** on Today and Decision Lab views.
-  - Mobile responsiveness (`375x812`) verified with 0 horizontal overflow.
-- **Production Build (`npm run build`):** Passed (First Load JS for `/`: 133 kB).
-- **Performance (Measured in Vitest on Delhi 6-activity household):** Optimizer completed in `< 100 ms` (bound: max 250 iterations, beam width 8).
-- **Repository Audit (`npm run audit:repo`):** 54 tracked files, **0.526 MB** tracked size (< 5 MB target, < 10 MB limit), 0 prohibited directories, 0 secret findings.
-
-## Remaining Gaps / Manual Actions
-
-- Live production deployment on Vercel (with `GEMINI_API_KEY` configured) and live production smoke test against real Open-Meteo and Gemini endpoints.
-- Public GitHub repository push (single `main` branch).
+  - 1/1 comprehensive Playwright workflow passed (`9.3s`).
+  - `@axe-core/playwright` reported **0 violations** across all 4 tabs (`Today's Plan`, `Edit & What-If`, `Home & Community`, `AI & Science`).
+  - Mobile responsiveness (`375x812`) verified with `0` horizontal overflow.
+- **Production Build (`npm run build`):** Passed (`133 kB` First Load JS for `/`).
+- **Repository Audit (`npm run audit:repo`):** `57` tracked files, **0.532 MB** tracked size (< 5 MB target, < 10 MB limit), single `main` branch, `0` prohibited directories, `0` secret findings.

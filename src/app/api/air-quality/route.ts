@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { fetchAirQualityForecast } from "@/services/providers/open-meteo";
-import { ProcessLocalRateLimiter } from "@/services/security/rate-limit";
+import { getClientKey, ProcessLocalRateLimiter } from "@/services/security/rate-limit";
 
 const AirQualityQuerySchema = z.object({
   lat: z.coerce.number().min(-90).max(90),
@@ -12,14 +12,6 @@ const AirQualityQuerySchema = z.object({
 });
 
 const airQualityLimiter = new ProcessLocalRateLimiter(30, 60_000);
-
-function getClientKey(req: NextRequest): string {
-  const forwarded = req.headers.get("x-forwarded-for");
-  if (forwarded) {
-    return forwarded.split(",")[0]?.trim() || "unknown";
-  }
-  return "local-client";
-}
 
 export async function GET(req: NextRequest) {
   const rate = airQualityLimiter.check(getClientKey(req));

@@ -54,11 +54,15 @@ test.describe("BreatheShift Core Workflow & Accessibility", () => {
     await expect(page.getByText(/Conditional Ventilation Window/i)).toBeVisible();
     await expect(page.getByText(/Community Impact Multiplier/i)).toBeVisible();
     await expect(page.getByText(/BreatheShift — Smog Day Card/i)).toBeVisible();
+    const axeHome = await new AxeBuilder({ page }).analyze();
+    expect(axeHome.violations).toEqual([]);
 
     // 6. Ask AI Assistant (mocked) in AI & Science tab
     await page.getByRole("button", { name: "AI & Science", exact: true }).click();
     await page.getByRole("button", { name: /Ask Assistant/i }).click();
     await expect(page.getByText(/Mocked grounded explanation/i)).toBeVisible();
+    const axeAi = await new AxeBuilder({ page }).analyze();
+    expect(axeAi.violations).toEqual([]);
 
     // 8. Mobile responsiveness check (no horizontal overflow)
     await page.setViewportSize({ width: 375, height: 812 });

@@ -1,5 +1,16 @@
+import type { NextRequest } from "next/server";
+
 interface RateBucket {
   timestamps: number[];
+}
+
+/** Extracts the client identifier from proxy headers for process-local rate limiting. */
+export function getClientKey(req: NextRequest): string {
+  const forwarded = req.headers.get("x-forwarded-for");
+  if (forwarded) {
+    return forwarded.split(",")[0]?.trim() || "unknown";
+  }
+  return "local-client";
 }
 
 /**

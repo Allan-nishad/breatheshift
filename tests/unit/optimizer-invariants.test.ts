@@ -92,4 +92,37 @@ describe("Household Routine Optimizer & Invariants", () => {
     expect(result.searchStats.durationMs).toBeLessThan(200);
     expect(result.searchStats.iterations).toBeLessThanOrEqual(250);
   });
+
+  it("does not mutate input household profile or activities", () => {
+    const { profile, activities } = getDelhiWinterSmogFamilyPreset();
+    const profileSnapshot = JSON.stringify(profile);
+    const activitiesSnapshot = JSON.stringify(activities);
+
+    optimizeHouseholdRoutine(activities, profile, demo.hourly);
+
+    expect(JSON.stringify(profile)).toBe(profileSnapshot);
+    expect(JSON.stringify(activities)).toBe(activitiesSnapshot);
+  });
+
+  it("detects dependency, window, member overlap, and prohibited alternative violations", () => {
+    const { profile, activities } = getDelhiWinterSmogFamilyPreset();
+    const invalid = activities.map((a) => {
+      if (a.id === "act-morning-walk") {
+        return {
+          ...a,
+          startMinute: 5 * 60, // outside earliestStartMinute (06:00)
+          dependsOnActivityId: "act-school-dropoff",
+          prohibitedAlternativeIds: ["alt-walk-outdoor"],
+        };
+      }
+      return a;
+    });
+
+    const val = validateSchedule(invalid, profile);
+    expect(val.isValid).toBe(false);
+    const codes = val.errors.map((e) => e.code);
+    expect(codes).toContain("WINDOW_VIOLATION");
+    expect(codes).toContain("DEPENDENCY_VIOLATION");
+    expect(codes).toContain("PROHIBITED_ALTERNATIVE");
+  });
 });

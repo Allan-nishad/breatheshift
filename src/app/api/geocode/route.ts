@@ -1,21 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { searchLocations } from "@/services/providers/open-meteo";
-import { ProcessLocalRateLimiter } from "@/services/security/rate-limit";
+import { getClientKey, ProcessLocalRateLimiter } from "@/services/security/rate-limit";
 
 const QuerySchema = z.object({
   q: z.string().trim().min(2).max(100),
 });
 
 const geocodeLimiter = new ProcessLocalRateLimiter(30, 60_000);
-
-function getClientKey(req: NextRequest): string {
-  const forwarded = req.headers.get("x-forwarded-for");
-  if (forwarded) {
-    return forwarded.split(",")[0]?.trim() || "unknown";
-  }
-  return "local-client";
-}
 
 export async function GET(req: NextRequest) {
   const rate = geocodeLimiter.check(getClientKey(req));

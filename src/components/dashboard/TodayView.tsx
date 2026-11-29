@@ -30,6 +30,12 @@ interface TodayViewProps {
   onNavigate: (tab: string) => void;
 }
 
+const QUICK_CITIES: readonly LocationInfo[] = [
+  { name: "New Delhi", country: "India", latitude: 28.6139, longitude: 77.209, timezone: "Asia/Kolkata" },
+  { name: "Mumbai", country: "India", latitude: 19.076, longitude: 72.8777, timezone: "Asia/Kolkata" },
+  { name: "Bengaluru", country: "India", latitude: 12.9716, longitude: 77.5946, timezone: "Asia/Kolkata" },
+];
+
 function getAirQualitySummary(pm25: number | null): { label: string; color: string } {
   if (pm25 === null) return { label: "Unavailable", color: "text-[#4a524d]" };
   if (pm25 <= 15) return { label: "Good (≤15 µg/m³)", color: "text-emerald-800" };
@@ -224,11 +230,7 @@ export function TodayView({
             )}
           </div>
           <div className="flex flex-wrap gap-1.5">
-            {[
-              { name: "New Delhi", country: "India", latitude: 28.6139, longitude: 77.209, timezone: "Asia/Kolkata" },
-              { name: "Mumbai", country: "India", latitude: 19.076, longitude: 72.8777, timezone: "Asia/Kolkata" },
-              { name: "Bengaluru", country: "India", latitude: 12.9716, longitude: 77.5946, timezone: "Asia/Kolkata" },
-            ].map((quick) => (
+            {QUICK_CITIES.map((quick) => (
               <button
                 key={quick.name}
                 type="button"
