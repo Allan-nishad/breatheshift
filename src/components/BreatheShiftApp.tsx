@@ -15,13 +15,10 @@ import { AiAssistantView } from "@/components/assistant/AiAssistantView";
 import { MethodologyView } from "@/components/dashboard/MethodologyView";
 
 const TABS = [
-  { id: "today", label: "Today" },
-  { id: "planner", label: "Daily Planner" },
-  { id: "lab", label: "Decision Lab" },
-  { id: "indoor", label: "Indoor Air" },
-  { id: "community", label: "Community & Card" },
-  { id: "assistant", label: "AI Assistant" },
-  { id: "methodology", label: "Methodology" },
+  { id: "today", label: "Today's Plan" },
+  { id: "plan", label: "Edit & What-If" },
+  { id: "home", label: "Home & Community" },
+  { id: "ai", label: "AI & Science" },
 ] as const;
 
 type TabId = (typeof TABS)[number]["id"];
@@ -141,20 +138,20 @@ export function BreatheShiftApp() {
   return (
     <div className="flex min-h-screen flex-col">
       <header className="no-print border-b border-[#e2dfd7] bg-white">
-        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-md bg-[#1b4332] text-white">
+        <div className="mx-auto flex max-w-5xl flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#1b4332] text-white">
               <Leaf className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
-              <h1 className="text-lg font-bold tracking-tight text-[#1f2421]">BreatheShift</h1>
+              <h1 className="text-xl font-bold tracking-tight text-[#1f2421]">BreatheShift</h1>
               <p className="text-xs text-[#4a524d]">
                 Don&apos;t just monitor the air. Redesign your day around it.
               </p>
             </div>
           </div>
 
-          <nav aria-label="Primary Navigation" className="flex flex-wrap gap-1">
+          <nav aria-label="Primary Navigation" className="flex flex-wrap gap-1.5">
             {TABS.map((tab) => {
               const isActive = activeTab === tab.id;
               return (
@@ -163,7 +160,7 @@ export function BreatheShiftApp() {
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
                   aria-current={isActive ? "page" : undefined}
-                  className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                  className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
                     isActive
                       ? "bg-[#1b4332] text-white"
                       : "bg-[#f3f1ec] text-[#1f2421] hover:bg-[#e8e5dd]"
@@ -177,7 +174,7 @@ export function BreatheShiftApp() {
         </div>
       </header>
 
-      <main id="main-content" className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
+      <main id="main-content" className="mx-auto w-full max-w-5xl flex-1 px-4 py-6">
         {activeTab === "today" && (
           <TodayView
             forecast={forecast}
@@ -192,40 +189,39 @@ export function BreatheShiftApp() {
             onNavigate={(t) => setActiveTab(t as TabId)}
           />
         )}
-        {activeTab === "planner" && (
-          <DailyPlannerView
-            profile={profile}
-            activities={activities}
-            optimization={optimization}
-            onUpdateProfile={setProfile}
-            onUpdateActivities={setActivities}
-          />
+        {activeTab === "plan" && (
+          <div className="space-y-8">
+            <DecisionLabView profile={profile} forecast={forecast} optimization={optimization} />
+            <DailyPlannerView
+              profile={profile}
+              activities={activities}
+              optimization={optimization}
+              onUpdateProfile={setProfile}
+              onUpdateActivities={setActivities}
+            />
+          </div>
         )}
-        {activeTab === "lab" && (
-          <DecisionLabView profile={profile} forecast={forecast} optimization={optimization} />
+        {activeTab === "home" && (
+          <div className="space-y-8">
+            <IndoorAirView
+              profile={profile}
+              forecast={forecast}
+              onUpdateProfile={setProfile}
+            />
+            <CommunityView profile={profile} forecast={forecast} optimization={optimization} />
+          </div>
         )}
-        {activeTab === "indoor" && (
-          <IndoorAirView
-            profile={profile}
-            forecast={forecast}
-            onUpdateProfile={setProfile}
-          />
-        )}
-        {activeTab === "community" && (
-          <CommunityView profile={profile} forecast={forecast} optimization={optimization} />
-        )}
-        {activeTab === "assistant" && (
-          <AiAssistantView profile={profile} forecast={forecast} optimization={optimization} />
-        )}
-        {activeTab === "methodology" && (
-          <MethodologyView onResetLocalData={handleResetLocalData} />
+        {activeTab === "ai" && (
+          <div className="space-y-8">
+            <AiAssistantView profile={profile} forecast={forecast} optimization={optimization} />
+            <MethodologyView onResetLocalData={handleResetLocalData} />
+          </div>
         )}
       </main>
 
       <footer className="no-print border-t border-[#e2dfd7] bg-white py-4 text-center text-xs text-[#4a524d]">
-        BreatheShift — Urban Air Quality Assistant • Modeled exposure proxies are for routine
-        planning only and do not constitute medical advice. Seek medical care for severe breathing
-        symptoms.
+        BreatheShift — Urban Air Quality Assistant • Estimates are for daily planning only, not
+        medical advice. Seek medical care for severe breathing symptoms.
       </footer>
     </div>
   );

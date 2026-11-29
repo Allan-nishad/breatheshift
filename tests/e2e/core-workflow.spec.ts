@@ -40,8 +40,8 @@ test.describe("BreatheShift Core Workflow & Accessibility", () => {
     await page.getByRole("button", { name: /Load Delhi Winter Smog Family Scenario/i }).click();
     await expect(page.getByText(/2 fixed commitments preserved/i)).toBeVisible();
 
-    // 4. Open Decision Lab and perform a counterfactual slider/select change
-    await page.getByRole("button", { name: "Decision Lab", exact: true }).click();
+    // 4. Open Edit & What-If and perform a counterfactual slider/select change
+    await page.getByRole("button", { name: "Edit & What-If", exact: true }).click();
     await expect(page.getByText(/Counterfactual Decision Lab/i)).toBeVisible();
     const axeLab = await new AxeBuilder({ page }).analyze();
     expect(axeLab.violations).toEqual([]);
@@ -49,17 +49,14 @@ test.describe("BreatheShift Core Workflow & Accessibility", () => {
     await select.selectOption("alt-commute-metro");
     await expect(page.getByText(/Operational Transport CO2e/i)).toBeVisible();
 
-    // 5. Inspect Indoor Air
-    await page.getByRole("button", { name: "Indoor Air", exact: true }).click();
+    // 5. Inspect Home & Community (Indoor Air + Community + Smog Day Card)
+    await page.getByRole("button", { name: "Home & Community", exact: true }).click();
     await expect(page.getByText(/Conditional Ventilation Window/i)).toBeVisible();
-
-    // 6. Inspect Community & Smog Day Card
-    await page.getByRole("button", { name: "Community & Card", exact: true }).click();
     await expect(page.getByText(/Community Impact Multiplier/i)).toBeVisible();
     await expect(page.getByText(/BreatheShift — Smog Day Card/i)).toBeVisible();
 
-    // 7. Ask AI Assistant (mocked)
-    await page.getByRole("button", { name: "AI Assistant", exact: true }).click();
+    // 6. Ask AI Assistant (mocked) in AI & Science tab
+    await page.getByRole("button", { name: "AI & Science", exact: true }).click();
     await page.getByRole("button", { name: /Ask Assistant/i }).click();
     await expect(page.getByText(/Mocked grounded explanation/i)).toBeVisible();
 
