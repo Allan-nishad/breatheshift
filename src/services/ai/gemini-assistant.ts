@@ -116,7 +116,7 @@ export async function generateGroundedAssistantResponse(
     );
   }
 
-  const ai = new GoogleGenAI({ apiKey });
+  const ai = new GoogleGenAI({ apiKey, apiVersion: "v1beta" });
 
   const systemInstruction = [
     "You are BreatheShift's grounded environmental decision-support explainer.",
@@ -176,7 +176,11 @@ export async function generateGroundedAssistantResponse(
         continue;
       }
 
-      const rawJson: unknown = JSON.parse(text);
+      const cleanedText = text
+        .trim()
+        .replace(/^```(?:json)?\s*/i, "")
+        .replace(/\s*```$/i, "");
+      const rawJson: unknown = JSON.parse(cleanedText);
       const parsed = AssistantStructuredResponseSchema.safeParse(rawJson);
       if (!parsed.success) {
         lastErrorMessage = `Gemini (${modelId}) response did not match the required structured schema.`;
