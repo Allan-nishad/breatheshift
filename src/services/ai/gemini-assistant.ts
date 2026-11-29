@@ -104,7 +104,10 @@ export async function generateGroundedAssistantResponse(
   req: AssistantRequest
 ): Promise<AssistantResponsePayload> {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
-  const modelId = process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash";
+  const configuredModel = process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash";
+  const candidateModels = Array.from(
+    new Set([configuredModel, "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"])
+  );
 
   if (!apiKey || apiKey === "your_gemini_api_key_here") {
     return buildDeterministicFallback(
@@ -127,70 +130,74 @@ export async function generateGroundedAssistantResponse(
 
   const prompt = `Context JSON:\n${JSON.stringify(req.context)}\n\nUser Question: ${req.question}`;
 
-  try {
-    const responsePromise = ai.models.generateContent({
-      model: modelId,
-      contents: prompt,
-      config: {
-        systemInstruction,
-        temperature: 0.2,
-        maxOutputTokens: 700,
-        responseMimeType: "application/json",
-        responseSchema: {
-          type: Type.OBJECT,
-          properties: {
-            summary: { type: Type.STRING },
-            actions: { type: Type.ARRAY, items: { type: Type.STRING } },
-            reasoning: { type: Type.STRING },
-            tradeOffs: { type: Type.ARRAY, items: { type: Type.STRING } },
-            limitations: { type: Type.ARRAY, items: { type: Type.STRING } },
-            evidenceIds: { type: Type.ARRAY, items: { type: Type.STRING } },
-            followUpSuggestions: { type: Type.ARRAY, items: { type: Type.STRING } },
+  let lastErrorMessage = "Gemini service error";
+
+  for (const modelId of candidateModels) {
+    try {
+      const responsePromise = ai.models.generateContent({
+        model: modelId,
+        contents: prompt,
+        config: {
+          systemInstruction,
+          temperature: 0.2,
+          maxOutputTokens: 700,
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              summary: { type: Type.STRING },
+              actions: { type: Type.ARRAY, items: { type: Type.STRING } },
+              reasoning: { type: Type.STRING },
+              tradeOffs: { type: Type.ARRAY, items: { type: Type.STRING } },
+              limitations: { type: Type.ARRAY, items: { type: Type.STRING } },
+              evidenceIds: { type: Type.ARRAY, items: { type: Type.STRING } },
+              followUpSuggestions: { type: Type.ARRAY, items: { type: Type.STRING } },
+            },
+            required: [
+              "summary",
+              "actions",
+              "reasoning",
+              "tradeOffs",
+              "limitations",
+              "evidenceIds",
+              "followUpSuggestions",
+            ],
           },
-          required: [
-            "summary",
-            "actions",
-            "reasoning",
-            "tradeOffs",
-            "limitations",
-            "evidenceIds",
-            "followUpSuggestions",
-          ],
         },
-      },
-    });
+      });
 
-    const timeoutPromise = new Promise<never>((_, reject) => {
-      setTimeout(() => reject(new Error("Gemini request timed out")), GEMINI_TIMEOUT_MS);
-    });
+      const timeoutPromise = new Promise<never>((_, reject) => {
+        setTimeout(() => reject(new Error("Gemini request timed out")), GEMINI_TIMEOUT_MS);
+      });
 
-    const result = await Promise.race([responsePromise, timeoutPromise]);
-    const text = result.text;
-    if (!text) {
-      return buildDeterministicFallback(req, "Gemini returned an empty response.");
+      const result = await Promise.race([responsePromise, timeoutPromise]);
+      const text = result.text;
+      if (!text) {
+        lastErrorMessage = `Gemini (${modelId}) returned an empty response.`;
+        continue;
+      }
+
+      const rawJson: unknown = JSON.parse(text);
+      const parsed = AssistantStructuredResponseSchema.safeParse(rawJson);
+      if (!parsed.success) {
+        lastErrorMessage = `Gemini (${modelId}) response did not match the required structured schema.`;
+        continue;
+      }
+
+      // Filter evidenceIds strictly against the curated registry
+      const verifiedEvidenceIds = parsed.data.evidenceIds.filter((id) => isValidEvidenceId(id));
+
+      return {
+        ...parsed.data,
+        evidenceIds:
+          verifiedEvidenceIds.length > 0 ? verifiedEvidenceIds : ["WHO_AQG_2021", "EPA_INDOOR_AIR"],
+        isAiGenerated: true,
+        modelUsed: modelId,
+      };
+    } catch (err) {
+      lastErrorMessage = err instanceof Error ? err.message : "Gemini service error";
     }
-
-    const rawJson: unknown = JSON.parse(text);
-    const parsed = AssistantStructuredResponseSchema.safeParse(rawJson);
-    if (!parsed.success) {
-      return buildDeterministicFallback(
-        req,
-        "Gemini response did not match the required structured schema."
-      );
-    }
-
-    // Filter evidenceIds strictly against the curated registry
-    const verifiedEvidenceIds = parsed.data.evidenceIds.filter((id) => isValidEvidenceId(id));
-
-    return {
-      ...parsed.data,
-      evidenceIds:
-        verifiedEvidenceIds.length > 0 ? verifiedEvidenceIds : ["WHO_AQG_2021", "EPA_INDOOR_AIR"],
-      isAiGenerated: true,
-      modelUsed: modelId,
-    };
-  } catch (err) {
-    const message = err instanceof Error ? err.message : "Gemini service error";
-    return buildDeterministicFallback(req, `Gemini unavailable (${message}).`);
   }
+
+  return buildDeterministicFallback(req, `Gemini unavailable (${lastErrorMessage}).`);
 }
