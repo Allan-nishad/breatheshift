@@ -40,14 +40,14 @@ flowchart LR
 ```bash
 npm ci
 cp .env.example .env.local
-# Set GEMINI_API_KEY and optional GEMINI_MODEL (default: gemini-2.5-flash) in .env.local
+# Set GEMINI_API_KEY and optional GEMINI_MODEL (default: gemini-3.8-flash) in .env.local
 npm run dev
 ```
 
 | Variable | Required | Description |
 |---|---|---|
 | `GEMINI_API_KEY` | Optional locally (required for live AI) | Server-side Google Gemini API key. Never expose via `NEXT_PUBLIC_`. |
-| `GEMINI_MODEL` | Optional | Gemini model ID (defaults to `gemini-2.5-flash`). |
+| `GEMINI_MODEL` | Optional | Gemini model ID (defaults to `gemini-3.8-flash`). |
 
 ## Verification Commands
 

@@ -104,9 +104,9 @@ export async function generateGroundedAssistantResponse(
   req: AssistantRequest
 ): Promise<AssistantResponsePayload> {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
-  const configuredModel = process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash";
+  const configuredModel = process.env.GEMINI_MODEL?.trim() || "gemini-3.8-flash";
   const candidateModels = Array.from(
-    new Set([configuredModel, "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"])
+    new Set([configuredModel, "gemini-3.8-flash", "gemini-2.5-flash", "gemini-2.5-flash-lite"])
   );
 
   if (!apiKey || apiKey === "your_gemini_api_key_here") {
